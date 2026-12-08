@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <meta name="description" content="Dashboard pengelolaan keuangan pribadi yang aman dan tersimpan di perangkat Anda.">
+    <title>HSR FINANCE — PERSONAL WEALTH MANAGEMENT</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="#view-dashboard" data-view="dashboard" aria-label="HSR Finance, beranda">
+                <span class="brand-mark" aria-hidden="true">HSR</span>
+                <span class="brand-copy">
+                    <strong>HSR FINANCE</strong>
+                    <small>PERSONAL WEALTH MANAGEMENT</small>
+                </span>
+            </a>
+
+            <p class="nav-caption">WORKSPACE</p>
+            <nav class="main-nav" id="mainNav" aria-label="Navigasi utama">
+                <button class="nav-link is-active" type="button" data-view="dashboard">
+                    <span class="nav-icon" aria-hidden="true">⌂</span>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-link" type="button" data-view="daily">
+                    <span class="nav-icon" aria-hidden="true">◷</span>
+                    <span>Uang Harian</span>
+                </button>
+                <button class="nav-link" type="button" data-view="transactions">
+                    <span class="nav-icon" aria-hidden="true">↕</span>
+                    <span>Transaksi</span>
+                </button>
+                <button class="nav-link" type="button" data-view="calendar">
+                    <span class="nav-icon" aria-hidden="true">▦</span>
+                    <span>Kalender</span>
+                </button>
+                <button class="nav-link" type="button" data-view="goals">
+                    <span class="nav-icon" aria-hidden="true">◎</span>
+                    <span>Target keuangan</span>
+                </button>
+            </nav>
+
+            <p class="nav-caption nav-caption-settings">PREFERENSI</p>
+            <nav class="main-nav" aria-label="Preferensi">
+                <button class="nav-link" type="button" data-view="settings">
+                    <span class="nav-icon" aria-hidden="true">⚙</span>
+                    <span>Pengaturan</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="user-mini">
+                    <span class="user-avatar" id="sidebarAvatar" aria-hidden="true">P</span>
+                    <span class="user-mini-copy">
+                        <strong id="sidebarUserName">Pengguna</strong>
+                        <small id="sidebarMode">Mode mahasiswa</small>
+                    </span>
+                </div>
+                <button class="theme-toggle" id="themeToggle" type="button">
+                    <span class="theme-icon" id="themeIcon" aria-hidden="true">☼</span>
+                    <span id="themeLabel">Mode terang</span>
+                </button>
+                <p class="local-note"><span aria-hidden="true">●</span> Data tersimpan di perangkat ini</p>
+            </div>
+        </aside>
+        <button class="sidebar-backdrop" id="sidebarBackdrop" type="button"
+                aria-label="Tutup navigasi" hidden></button>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button class="mobile-menu-button" id="mobileMenuToggle" type="button"
+                        aria-label="Buka navigasi" aria-expanded="false">☰</button>
+                <div class="topbar-heading">
+                    <p class="eyebrow" id="todayLabel"></p>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="topbar-actions">
+                    <button class="button button-primary button-small" id="quickIncomeButton" type="button">
+                        <span aria-hidden="true">＋</span> Catat pemasukan
+                    </button>
+                    <span class="topbar-avatar" id="topbarAvatar" aria-hidden="true">P</span>
+                </div>
+            </header>
+
+            <section class="view is-active" id="view-dashboard" aria-labelledby="dashboardHeading">
+                <div class="welcome-row">
+                    <div>
+                        <p class="eyebrow eyebrow-accent">RINGKASAN KEUANGAN</p>
+                        <h2 id="dashboardHeading">Selamat datang, <span id="greetingName">Pengguna</span></h2>
+                        <p class="muted">Pantau arus uang dan bangun kebiasaan finansial yang lebih sehat.</p>
+                    </div>
+                    <button class="button button-quiet" id="addPlannedIncomeButton" type="button">
+                        Catat <span id="plannedIncomeLabel">pemasukan</span> <span aria-hidden="true">↗</span>
+                    </button>
+                </div>
+
+                <div class="metric-grid" aria-label="Ringkasan saldo">
+                    <article class="metric-card metric-income">
+                        <div class="metric-top"><span>Total pemasukan</span><span class="metric-icon" aria-hidden="true">↙</span></div>
+                        <strong class="metric-value" id="totalIncome">Rp 0</strong>
+                        <small>Akumulasi semua pemasukan</small>
+                    </article>
+                    <article class="metric-card metric-expense">
+                        <div class="metric-top"><span>Total pengeluaran</span><span class="metric-icon" aria-hidden="true">↗</span></div>
+                        <strong class="metric-value" id="totalExpense">Rp 0</strong>
+                        <small>Belanja, tidak termasuk setoran aset</small>
+                    </article>
+                    <article class="metric-card metric-saving">
+                        <div class="metric-top"><span>Total tabungan</span><span class="metric-icon" aria-hidden="true">◈</span></div>
+                        <strong class="metric-value" id="totalSavings">Rp 0</strong>
+                        <small>Setoran berkategori tabungan</small>
+                    </article>
+                    <article class="metric-card metric-emergency">
+                        <div class="metric-top"><span>Dana darurat</span><span class="metric-icon" aria-hidden="true">✳</span></div>
+                        <strong class="metric-value" id="totalEmergency">Rp 0</strong>
+                        <small>Setoran dana darurat</small>
+                    </article>
+                    <article class="metric-card metric-investment">
+                        <div class="metric-top"><span>Total investasi</span><span class="metric-icon" aria-hidden="true">⌁</span></div>
+                        <strong class="metric-value" id="totalInvestments">Rp 0</strong>
+                        <small>Setoran berkategori investasi</small>
+                    </article>
+                    <article class="metric-card metric-balance">
+                        <div class="metric-top"><span>Sisa saldo</span><span class="metric-icon" aria-hidden="true">◉</span></div>
+                        <strong class="metric-value" id="availableBalance">Rp 0</strong>
+                        <small>Pemasukan dikurangi semua arus keluar</small>
+                    </article>
+                </div>
+
+                <div class="dashboard-grid">
+                    <article class="panel chart-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">ARUS KAS</p>
+                                <h2>Pemasukan & pengeluaran</h2>
+                            </div>
+                            <span class="period-pill">6 bulan terakhir</span>
+                        </div>
+                        <div class="chart-legend" aria-label="Keterangan grafik">
+                            <span><i class="legend-dot legend-income"></i>Pemasukan</span>
+                            <span><i class="legend-dot legend-expense"></i>Pengeluaran</span>
+                            <small>Pilih bulan untuk melihat transaksinya</small>
+                        </div>
+                        <div class="chart-rows" id="cashflowChart" aria-label="Grafik pemasukan dan pengeluaran bulanan"></div>
+                        <p class="empty-note" id="chartEmptyNote" hidden>Grafik akan terisi setelah Anda mencatat transaksi.</p>
+                    </article>
+
+                    <article class="panel health-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">ANALISIS</p>
+                                <h2>Kondisi keuangan</h2>
+                            </div>
+                            <span class="health-indicator" id="healthIndicator" aria-hidden="true"></span>
+                        </div>
+                        <div class="health-status" id="healthStatus">Mulai catat transaksi</div>
+                        <p class="muted" id="healthSummary">Ringkasan kondisi akan muncul setelah ada data.</p>
+                        <div class="analysis-stat">
+                            <span>Kategori pengeluaran terbesar</span>
+                            <strong id="largestCategory">Belum ada data</strong>
+                        </div>
+                        <div class="analysis-stat">
+                            <span>Pengeluaran bulan ini</span>
+                            <strong id="monthComparison">Rp 0</strong>
+                        </div>
+                        <div class="recommendation-box">
+                            <span class="recommendation-icon" aria-hidden="true">✦</span>
+                            <p id="recommendationText">Catat pemasukan dan pengeluaran untuk mendapatkan rekomendasi personal.</p>
+                        </div>
+                    </article>
+
+                    <article class="panel allocation-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">RENCANA ANGGARAN</p>
+                                <h2>Pembagian pemasukan</h2>
+                            </div>
+                            <button class="text-button" type="button" data-view="settings">Atur persentase</button>
+                        </div>
+                        <p class="muted allocation-caption">Alokasi dihitung dari setiap pemasukan. Progres menunjukkan penggunaan dan saldo tersisa per kategori.</p>
+                        <div class="allocation-list" id="allocationSummary"></div>
+                        <div class="allocation-history">
+                            <div class="allocation-history-heading">
+                                <h3>Riwayat pembagian pemasukan</h3>
+                                <span class="muted">Pemasukan harian dan utama</span>
+                            </div>
+                            <div class="allocation-history-list" id="allocationHistory"></div>
+                        </div>
+                    </article>
+
+                    <article class="panel monthly-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">BULAN INI</p>
+                                <h2>Ringkasan cepat</h2>
+                            </div>
+                            <span class="period-pill" id="currentMonthLabel"></span>
+                        </div>
+                        <div class="monthly-stat">
+                            <span>Pemasukan</span><strong id="currentMonthIncome">Rp 0</strong>
+                        </div>
+                        <div class="monthly-stat">
+                            <span>Pengeluaran</span><strong id="currentMonthExpense">Rp 0</strong>
+                        </div>
+                        <div class="monthly-stat">
+                            <span>Arus bersih</span><strong id="currentMonthNet">Rp 0</strong>
+                        </div>
+                        <button class="button button-secondary button-full" type="button" data-view="transactions">Lihat riwayat transaksi</button>
+                    </article>
+                </div>
+            </section>
+
+            <section class="view" id="view-daily" aria-labelledby="dailyHeading" hidden>
+                <div class="view-intro daily-intro">
+                    <div>
+                        <p class="eyebrow eyebrow-accent">PENGELOLAAN HARIAN</p>
+                        <h2 id="dailyHeading">Uang Harian</h2>
+                        <p class="muted">Pantau uang masuk, pengeluaran, dan tabungan hari demi hari.</p>
+                    </div>
+                    <div class="daily-date-badge">
+                        <span>HARI INI</span>
+                        <strong id="dailyDateLabel"></strong>
+                    </div>
+                </div>
+
+                <article class="panel daily-balance-panel">
+                    <div class="daily-balance-copy">
+                        <p class="eyebrow">SALDO TERSEDIA HARI INI</p>
+                        <strong id="dailyAvailableBalance">Rp 0</strong>
+                        <span id="dailyBalanceMessage">Catat uang masuk untuk mulai mengelola saldo harian.</span>
+                    </div>
+                    <div class="daily-balance-breakdown">
+                        <div><span>Uang masuk</span><strong id="dailyTodayIncome">Rp 0</strong></div>
+                        <div><span>Pengeluaran</span><strong id="dailyTodayExpense">Rp 0</strong></div>
+                        <div><span>Setoran tabungan</span><strong id="dailyTodaySavings">Rp 0</strong></div>
+                    </div>
+                </article>
+
+                <div class="metric-grid daily-metric-grid">
+                    <article class="metric-card metric-income">
+                        <div class="metric-top"><span>Total uang masuk hari ini</span><span class="metric-icon" aria-hidden="true">↙</span></div>
+                        <strong class="metric-value" id="dailyIncomeMetric">Rp 0</strong>
+                        <small>Termasuk pemasukan utama dan penarikan tabungan</small>
+                    </article>
+                    <article class="metric-card metric-expense">
+                        <div class="metric-top"><span>Total pengeluaran hari ini</span><span class="metric-icon" aria-hidden="true">↗</span></div>
+                        <strong class="metric-value" id="dailyExpenseMetric">Rp 0</strong>
+                        <small>Tabungan tidak dihitung sebagai belanja</small>
+                    </article>
+                    <article class="metric-card metric-saving">
+                        <div class="metric-top"><span>Uang yang sudah digunakan</span><span class="metric-icon" aria-hidden="true">◌</span></div>
+                        <strong class="metric-value" id="dailyUsageMetric">0%</strong>
+                        <small id="dailyUsageHint">Berdasarkan batas harian</small>
+                    </article>
+                </div>
+
+                <div class="daily-budget-layout">
+                    <article class="panel daily-budget-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">BATAS PENGELUARAN</p>
+                                <h2>Anggaran hari ini</h2>
+                            </div>
+                            <span class="period-pill" id="dailyBudgetPercent">Belum diatur</span>
+                        </div>
+                        <form id="dailyBudgetForm" class="daily-inline-form">
+                            <label for="dailyBudgetLimit">Batas maksimal per hari (Rp)</label>
+                            <div class="inline-input-row">
+                                <input id="dailyBudgetLimit" type="text" inputmode="decimal"
+                                       placeholder="Contoh: 100.000" autocomplete="off">
+                                <button class="button button-secondary" type="submit">Simpan batas</button>
+                            </div>
+                        </form>
+                        <div class="daily-budget-progress" role="progressbar" id="dailyBudgetProgress"
+                             aria-label="Penggunaan batas pengeluaran harian" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <span id="dailyBudgetProgressFill"></span>
+                        </div>
+                        <div class="daily-budget-caption">
+                            <span id="dailyBudgetSpentText">Terpakai Rp 0</span>
+                            <span id="dailyBudgetLimitText">Batas belum diatur</span>
+                        </div>
+                        <p class="form-hint" id="dailyBudgetRecommendation">Atur batas agar aplikasi dapat memantau progres dan memberi peringatan.</p>
+                    </article>
+
+                    <article class="panel daily-stats-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">STATISTIK</p>
+                                <h2>Ringkasan pengeluaran</h2>
+                            </div>
+                        </div>
+                        <div class="daily-stat-row"><span>Kategori terbesar bulan ini</span><strong id="dailyLargestCategory">Belum ada data</strong></div>
+                        <div class="daily-stat-row"><span>Rata-rata pengeluaran per hari</span><strong id="dailyAverageExpense">Rp 0</strong></div>
+                        <div class="daily-stat-row"><span>Total minggu ini</span><strong id="dailyWeekExpense">Rp 0</strong></div>
+                        <div class="daily-stat-row"><span>Total bulan ini</span><strong id="dailyMonthExpense">Rp 0</strong></div>
+                        <p class="daily-recommendation" id="dailyRecommendation">Catat transaksi harian untuk melihat statistik dan rekomendasi.</p>
+                    </article>
+                </div>
+
+                <div class="daily-lower-grid">
+                    <article class="panel daily-chart-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">7 HARI TERAKHIR</p>
+                                <h2>Perbandingan pengeluaran harian</h2>
+                            </div>
+                            <span class="period-pill">Pengeluaran konsumtif</span>
+                        </div>
+                        <div class="daily-chart" id="dailyExpenseChart" aria-label="Grafik pengeluaran tujuh hari terakhir"></div>
+                        <p class="empty-note" id="dailyChartEmpty" hidden>Grafik akan terisi setelah ada pengeluaran.</p>
+                    </article>
+
+                    <article class="panel daily-entry-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">CATATAN BARU</p>
+                                <h2 id="dailyFormTitle">Tambah transaksi harian</h2>
+                            </div>
+                            <span class="form-step">01</span>
+                        </div>
+                        <form id="dailyTransactionForm">
+                            <input id="dailyTransactionId" type="hidden">
+                            <label for="dailyTransactionType">Jenis transaksi</label>
+                            <select id="dailyTransactionType" required>
+                                <option value="income">Uang masuk</option>
+                                <option value="expense">Pengeluaran</option>
+                                <option value="savingDeposit">Setoran tabungan</option>
+                                <option value="savingWithdrawal">Penarikan tabungan</option>
+                            </select>
+                            <label for="dailyTransactionAmount">Nominal (Rp)</label>
+                            <input id="dailyTransactionAmount" type="text" inputmode="decimal"
+                                   placeholder="Contoh: 25.000" autocomplete="off" required>
+                            <div class="income-allocation-preview" id="dailyAllocationPreview" aria-live="polite" hidden></div>
+                            <div id="dailyCategoryGroup">
+                                <label for="dailyTransactionCategory" id="dailyCategoryLabel">Sumber uang</label>
+                                <select id="dailyTransactionCategory" required></select>
+                            </div>
+                            <div class="form-two-columns">
+                                <div>
+                                    <label for="dailyTransactionDate">Tanggal</label>
+                                    <input id="dailyTransactionDate" type="date" required>
+                                </div>
+                                <div>
+                                    <label for="dailyTransactionDescription">Catatan / deskripsi</label>
+                                    <input id="dailyTransactionDescription" type="text" maxlength="100"
+                                           placeholder="Contoh: Uang jajan hari ini" required>
+                                </div>
+                            </div>
+                            <p class="form-hint" id="dailyTransactionHint">Transaksi harian langsung tercatat juga pada riwayat dan laporan utama.</p>
+                            <div class="form-actions">
+                                <button class="button button-primary button-full" id="saveDailyTransactionButton" type="submit">Simpan transaksi</button>
+                                <button class="button button-quiet button-full" id="cancelDailyEditButton" type="button" hidden>Batalkan edit</button>
+                            </div>
+                        </form>
+                    </article>
+
+                    <article class="panel daily-savings-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">TABUNGAN HARIAN</p>
+                                <h2>Target tabungan</h2>
+                            </div>
+                            <span class="metric-icon" aria-hidden="true">◈</span>
+                        </div>
+                        <div class="daily-savings-total">
+                            <span>Total tabungan terkumpul</span>
+                            <strong id="dailySavingsTotal">Rp 0</strong>
+                        </div>
+                        <form id="dailySavingsGoalForm" class="daily-inline-form">
+                            <label for="dailySavingsTarget">Target tabungan (Rp)</label>
+                            <div class="inline-input-row">
+                                <input id="dailySavingsTarget" type="text" inputmode="decimal"
+                                       placeholder="Contoh: 1.000.000" autocomplete="off">
+                                <button class="button button-secondary" type="submit">Simpan target</button>
+                            </div>
+                        </form>
+                        <div class="daily-budget-progress savings-progress" role="progressbar" id="dailySavingsProgress"
+                             aria-label="Progres target tabungan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <span id="dailySavingsProgressFill"></span>
+                        </div>
+                        <div class="daily-budget-caption">
+                            <span id="dailySavingsProgressText">Belum ada target</span>
+                            <span id="dailySavingsRemaining">—</span>
+                        </div>
+                        <p class="form-hint">Gunakan jenis Setoran/Penarikan tabungan di atas. Setoran mengurangi saldo tunai, bukan pengeluaran konsumtif.</p>
+                    </article>
+                </div>
+
+                <article class="panel daily-history-panel">
+                    <div class="panel-heading history-heading">
+                        <div>
+                            <p class="eyebrow">RIWAYAT UANG HARIAN</p>
+                            <h2>Aktivitas keuangan</h2>
+                        </div>
+                        <span class="count-pill" id="dailyHistoryCount">0 transaksi</span>
+                    </div>
+                    <div class="filter-grid daily-filter-grid">
+                        <label class="search-field" for="dailySearch">
+                            <span aria-hidden="true">⌕</span>
+                            <input id="dailySearch" type="search" placeholder="Cari transaksi...">
+                        </label>
+                        <input id="dailyDateFilter" type="date" aria-label="Filter tanggal tertentu">
+                        <input id="dailyMonthFilter" type="month" aria-label="Filter bulan">
+                        <button class="button button-quiet button-small" id="clearDailyFiltersButton" type="button">Hapus filter</button>
+                    </div>
+                    <div class="daily-history-summary">
+                        <span id="dailyHistoryFilterLabel">Semua tanggal</span>
+                        <strong>Total pengeluaran: <span id="dailyHistoryExpenseTotal">Rp 0</span></strong>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Tanggal & transaksi</th>
+                                    <th scope="col">Kategori</th>
+                                    <th scope="col">Jenis</th>
+                                    <th scope="col">Nominal</th>
+                                    <th scope="col"><span class="visually-hidden">Aksi</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="dailyHistoryBody"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+
+            <section class="view" id="view-transactions" aria-labelledby="transactionsHeading" hidden>
+                <div class="view-intro">
+                    <div>
+                        <p class="eyebrow eyebrow-accent">CATATAN KEUANGAN</p>
+                        <h2 id="transactionsHeading">Manajemen transaksi</h2>
+                        <p class="muted">Catat arus uang; setoran tabungan, dana darurat, dan investasi juga mengurangi saldo tersedia.</p>
+                    </div>
+                    <button class="button button-secondary" id="exportCsvButton" type="button">↓ Export CSV</button>
+                </div>
+
+                <div class="transaction-layout">
+                    <article class="panel form-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">TRANSAKSI BARU</p>
+                                <h2 id="transactionFormTitle">Tambah transaksi</h2>
+                            </div>
+                            <span class="form-step">01</span>
+                        </div>
+                        <form id="transactionForm">
+                            <input id="transactionId" type="hidden">
+                            <label for="transactionType">Jenis transaksi</label>
+                            <select id="transactionType" required>
+                                <option value="expense">Pengeluaran / setoran</option>
+                                <option value="income">Pemasukan</option>
+                            </select>
+
+                            <label for="transactionDescription">Deskripsi</label>
+                            <input id="transactionDescription" type="text" maxlength="100"
+                                   placeholder="Contoh: Belanja mingguan" required>
+
+                            <div class="form-two-columns">
+                                <div>
+                                    <label for="transactionAmount">Nominal (Rp)</label>
+                                    <input id="transactionAmount" type="text" inputmode="decimal"
+                                           placeholder="Contoh: 60.000" autocomplete="off" required>
+                                    <div class="income-allocation-preview" id="transactionAllocationPreview" aria-live="polite" hidden></div>
+                                </div>
+                                <div>
+                                    <label for="transactionDate">Tanggal</label>
+                                    <input id="transactionDate" type="date" required>
+                                </div>
+                            </div>
+
+                            <label for="transactionCategory">Kategori</label>
+                            <select id="transactionCategory" required></select>
+
+                            <div id="goalSelectGroup" hidden>
+                                <label for="transactionGoal">Hubungkan ke target tabungan (opsional)</label>
+                                <select id="transactionGoal">
+                                    <option value="">Tanpa target tertentu</option>
+                                </select>
+                            </div>
+
+                            <p class="form-hint" id="transactionHint">Pilih kategori Tabungan, Dana darurat, atau Investasi untuk mencatat setoran aset.</p>
+                            <div class="form-actions">
+                                <button class="button button-primary button-full" type="submit" id="saveTransactionButton">Simpan transaksi</button>
+                                <button class="button button-quiet button-full" type="button" id="cancelEditButton" hidden>Batalkan edit</button>
+                            </div>
+                        </form>
+                    </article>
+
+                    <article class="panel history-panel">
+                        <div class="panel-heading history-heading">
+                            <div>
+                                <p class="eyebrow">RIWAYAT</p>
+                                <h2>Semua transaksi</h2>
+                            </div>
+                            <span class="count-pill" id="transactionCount">0 transaksi</span>
+                        </div>
+                        <div class="filter-grid">
+                            <label class="search-field" for="transactionSearch">
+                                <span aria-hidden="true">⌕</span>
+                                <input id="transactionSearch" type="search" placeholder="Cari deskripsi...">
+                            </label>
+                            <select id="transactionTypeFilter" aria-label="Filter jenis">
+                                <option value="">Semua jenis</option>
+                                <option value="income">Pemasukan</option>
+                                <option value="expense">Pengeluaran / setoran aset</option>
+                                <option value="savingDeposit">Setoran tabungan</option>
+                                <option value="savingWithdrawal">Penarikan tabungan</option>
+                            </select>
+                            <select id="transactionCategoryFilter" aria-label="Filter kategori">
+                                <option value="">Semua kategori</option>
+                            </select>
+                            <input id="transactionMonthFilter" type="month" aria-label="Filter bulan">
+                        </div>
+                        <div class="active-date-filter" id="activeDateFilter" hidden>
+                            <span id="activeDateFilterText"></span>
+                            <button class="text-button" type="button" id="clearDateFilterButton">Hapus filter tanggal</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Transaksi</th>
+                                        <th scope="col">Kategori</th>
+                                        <th scope="col">Tanggal</th>
+                                        <th scope="col">Nominal</th>
+                                        <th scope="col"><span class="visually-hidden">Aksi</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionTableBody"></tbody>
+                            </table>
+                        </div>
+                        <p class="table-footer" id="transactionResultCount"></p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="view" id="view-calendar" aria-labelledby="calendarHeading" hidden>
+                <div class="view-intro">
+                    <div>
+                        <p class="eyebrow eyebrow-accent">AKTIVITAS</p>
+                        <h2 id="calendarHeading">Kalender transaksi</h2>
+                        <p class="muted">Pilih tanggal untuk melihat transaksi pada hari tersebut.</p>
+                    </div>
+                </div>
+                <article class="panel calendar-panel">
+                    <div class="calendar-toolbar">
+                        <div>
+                            <p class="eyebrow">KALENDER KEUANGAN</p>
+                            <h2 id="calendarMonthLabel"></h2>
+                        </div>
+                        <div class="calendar-controls">
+                            <button class="icon-button" id="calendarPrevious" type="button" aria-label="Bulan sebelumnya">‹</button>
+                            <button class="button button-quiet button-small" id="calendarToday" type="button">Hari ini</button>
+                            <button class="icon-button" id="calendarNext" type="button" aria-label="Bulan berikutnya">›</button>
+                        </div>
+                    </div>
+                    <div class="calendar-weekdays" aria-hidden="true">
+                        <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Kalender transaksi"></div>
+                    <div class="calendar-legend">
+                        <span><i class="legend-dot legend-income"></i>Ada pemasukan</span>
+                        <span><i class="legend-dot legend-expense"></i>Ada pengeluaran atau setoran</span>
+                    </div>
+                </article>
+            </section>
+
+            <section class="view" id="view-goals" aria-labelledby="goalsHeading" hidden>
+                <div class="view-intro">
+                    <div>
+                        <p class="eyebrow eyebrow-accent">LANGKAH MENUJU TUJUAN</p>
+                        <h2 id="goalsHeading">Target keuangan</h2>
+                        <p class="muted">Progres bertambah dari transaksi setoran tabungan yang ditautkan ke target.</p>
+                    </div>
+                </div>
+                <div class="goals-layout">
+                    <article class="panel form-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">RENCANAKAN</p>
+                                <h2 id="goalFormTitle">Buat target baru</h2>
+                            </div>
+                            <span class="form-step">02</span>
+                        </div>
+                        <form id="goalForm">
+                            <input id="goalId" type="hidden">
+                            <label for="goalName">Nama target</label>
+                            <input id="goalName" type="text" maxlength="80"
+                                   placeholder="Contoh: Dana pendidikan" required>
+                            <label for="goalAmount">Nominal target (Rp)</label>
+                            <input id="goalAmount" type="text" inputmode="decimal"
+                                   placeholder="Contoh: 5.000.000" autocomplete="off" required>
+                            <label for="goalDeadline">Batas waktu (opsional)</label>
+                            <input id="goalDeadline" type="date">
+                            <p class="form-hint">Catat setoran melalui transaksi berkategori Tabungan, lalu pilih target ini.</p>
+                            <div class="form-actions">
+                                <button class="button button-primary button-full" type="submit" id="saveGoalButton">Simpan target</button>
+                                <button class="button button-quiet button-full" type="button" id="cancelGoalEditButton" hidden>Batalkan edit</button>
+                            </div>
+                        </form>
+                    </article>
+                    <div class="goal-list" id="goalList" aria-live="polite"></div>
+                </div>
+            </section>
+
+            <section class="view" id="view-settings" aria-labelledby="settingsHeading" hidden>
+                <div class="view-intro">
+                    <div>
+                        <p class="eyebrow eyebrow-accent">PENGATURAN</p>
+                        <h2 id="settingsHeading">Atur keuanganmu</h2>
+                        <p class="muted">Sesuaikan profil, mode pengelolaan, dan rencana pembagian pemasukan.</p>
+                    </div>
+                </div>
+                <div class="settings-grid">
+                    <article class="panel settings-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">PROFIL PENGGUNA</p>
+                                <h2>Preferensi dasar</h2>
+                            </div>
+                        </div>
+                        <form id="profileForm">
+                            <label for="profileName">Nama panggilan</label>
+                            <input id="profileName" type="text" maxlength="60" placeholder="Nama Anda" required>
+                            <label for="profileMode">Mode pengelolaan</label>
+                            <select id="profileMode">
+                                <option value="student">Mahasiswa</option>
+                                <option value="worker">Pekerja</option>
+                            </select>
+                            <div id="allowanceFrequencyGroup">
+                                <label for="allowanceFrequency">Periode uang jajan</label>
+                                <select id="allowanceFrequency">
+                                    <option value="monthly">Bulanan</option>
+                                    <option value="daily">Harian</option>
+                                </select>
+                            </div>
+                            <label for="plannedIncome" id="plannedIncomeFieldLabel">Rencana uang jajan (Rp)</label>
+                            <input id="plannedIncome" type="text" inputmode="decimal"
+                                   placeholder="Contoh: 1.500.000" autocomplete="off">
+                            <p class="form-hint" id="plannedIncomeHint">Nilai ini menjadi pengingat saat mencatat pemasukan; tidak menambah saldo otomatis.</p>
+                            <button class="button button-primary" type="submit">Simpan profil</button>
+                        </form>
+                    </article>
+
+                    <article class="panel settings-panel allocation-settings">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">PEMBAGIAN OTOMATIS</p>
+                                <h2>Atur persentase</h2>
+                            </div>
+                            <span class="total-pill" id="allocationTotal">Total 100%</span>
+                        </div>
+                        <p class="muted">Atur seluruh kategori hingga totalnya tepat 100%. Estimasi rupiah dihitung dari total pemasukan.</p>
+                        <form id="allocationForm">
+                            <div class="allocation-fields">
+                                <label for="allocationNeeds">Kebutuhan <span>%</span></label>
+                                <input id="allocationNeeds" data-allocation="needs" type="number" min="0" max="100" step="0.5" required>
+                                <label for="allocationSavings">Tabungan <span>%</span></label>
+                                <input id="allocationSavings" data-allocation="savings" type="number" min="0" max="100" step="0.5" required>
+                                <label for="allocationEmergency">Dana darurat <span>%</span></label>
+                                <input id="allocationEmergency" data-allocation="emergency" type="number" min="0" max="100" step="0.5" required>
+                                <label for="allocationInvestment">Investasi <span>%</span></label>
+                                <input id="allocationInvestment" data-allocation="investment" type="number" min="0" max="100" step="0.5" required>
+                                <label for="allocationFamily">Keluarga <span>%</span></label>
+                                <input id="allocationFamily" data-allocation="family" type="number" min="0" max="100" step="0.5" required>
+                                <label for="allocationFun">Hiburan <span>%</span></label>
+                                <input id="allocationFun" data-allocation="fun" type="number" min="0" max="100" step="0.5" required>
+                            </div>
+                            <p class="form-hint" id="allocationMessage" aria-live="polite">Pembagian tersimpan berjumlah 100%.</p>
+                            <button class="button button-primary" id="saveAllocationsButton" type="submit">Simpan pembagian</button>
+                        </form>
+                    </article>
+
+                    <article class="panel privacy-panel">
+                        <div class="privacy-icon" aria-hidden="true">⌑</div>
+                        <div>
+                            <h2>Data tetap di perangkatmu</h2>
+                            <p class="muted">Transaksi dan profil disimpan di LocalStorage browser ini. Tidak ada akun, server, atau layanan pihak ketiga.</p>
+                        </div>
+                    </article>
+
+                    <article class="panel danger-panel">
+                        <div>
+                            <p class="eyebrow">ZONA DATA</p>
+                            <h2>Reset seluruh data</h2>
+                            <p class="muted">Menghapus transaksi, target, dan pengaturan aplikasi dari browser ini. Tindakan ini tidak dapat dibatalkan.</p>
+                        </div>
+                        <button class="button button-danger" id="resetDataButton" type="button">Reset data</button>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
