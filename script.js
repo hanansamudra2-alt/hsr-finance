@@ -233,6 +233,18 @@ function showToast(message, kind = "success") {
     toastTimer = window.setTimeout(() => toastElement.classList.remove("is-visible"), 3200);
 }
 
+function setupIntroSplash() {
+    const splash = byId("introSplash");
+    if (!splash) return;
+
+    const fadeDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 250;
+    const fadeStart = 1500 - fadeDuration;
+    window.setTimeout(() => {
+        splash.classList.add("is-exiting");
+        window.setTimeout(() => splash.remove(), fadeDuration);
+    }, fadeStart);
+}
+
 function isPwaInstalled() {
     return window.matchMedia("(display-mode: standalone)").matches ||
         window.navigator.standalone === true;
@@ -2098,6 +2110,7 @@ function bindEvents() {
 }
 
 function init() {
+    setupIntroSplash();
     updateTheme();
     updateDateHeading();
     byId("transactionDate").value = todayString();
