@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
+  <rect width="1080" height="1920" fill="#0B1220"/>
+  <g transform="translate(284 545)">
+    <path d="M315 217 420 112M360 112h60v60" fill="none" stroke="#45D6A0" stroke-linecap="round" stroke-linejoin="round" stroke-width="18"/>
+    <text x="256" y="354" fill="#FFF" font-family="Arial, Helvetica, sans-serif" font-size="190" font-weight="800" letter-spacing="-12" text-anchor="middle">HSR</text>
+  </g>
+  <text x="540" y="1105" fill="#FFF" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" letter-spacing="3" text-anchor="middle">HSR FINANCE</text>
+  <text x="540" y="1160" fill="#9AABC0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" letter-spacing="4" text-anchor="middle">PERSONAL WEALTH MANAGEMENT</text>
+  <rect x="488" y="1222" width="104" height="4" rx="2" fill="#45D6A0"/>
+</svg>

@@ -52,6 +52,7 @@ const toastElement = byId("toast");
 let toastTimer;
 let selectedCalendarDate = "";
 let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let deferredInstallPrompt = null;
 
 function createDefaultState() {
     return {
@@ -230,6 +231,97 @@ function showToast(message, kind = "success") {
     toastElement.classList.add("is-visible");
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => toastElement.classList.remove("is-visible"), 3200);
+}
+
+function isPwaInstalled() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+}
+
+function updateInstallStatus() {
+    const button = byId("installAppButton");
+    const hint = byId("installAppHint");
+    if (isPwaInstalled()) {
+        button.textContent = "Aplikasi sudah terpasang";
+        button.disabled = true;
+        hint.textContent = "HSR Finance sudah terpasang di perangkat ini.";
+    } else {
+        button.textContent = "Install HSR Finance";
+        button.disabled = false;
+        hint.textContent = deferredInstallPrompt
+            ? "Perangkat ini siap memasang aplikasi."
+            : "Buka menu browser dan pilih Install HSR Finance jika tombol instalasi belum tersedia.";
+    }
+}
+
+function getInstallInstructions() {
+    const userAgent = window.navigator.userAgent;
+    if (/iPhone|iPad|iPod/i.test(userAgent)) {
+        return "Di Safari, tekan Bagikan lalu pilih Tambahkan ke Layar Utama.";
+    }
+    if (/Android/i.test(userAgent)) {
+        return "Di Chrome Android, buka menu ⋮ lalu pilih Install app atau Tambahkan ke layar utama.";
+    }
+    return "Di Chrome Windows, buka menu ⋮ lalu pilih Cast, simpan, dan bagikan > Install HSR Finance.";
+}
+
+function setupInstallPrompt() {
+    const button = byId("installAppButton");
+    const hint = byId("installAppHint");
+
+    window.addEventListener("beforeinstallprompt", event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        updateInstallStatus();
+    });
+
+    window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        updateInstallStatus();
+        showToast("HSR Finance berhasil dipasang.");
+    });
+
+    button.addEventListener("click", async () => {
+        if (isPwaInstalled()) {
+            updateInstallStatus();
+            return;
+        }
+        if (!deferredInstallPrompt) {
+            hint.textContent = getInstallInstructions();
+            return;
+        }
+
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        updateInstallStatus();
+        try {
+            await promptEvent.prompt();
+            const choice = await promptEvent.userChoice;
+            if (choice.outcome === "accepted") {
+                hint.textContent = "Permintaan diterima. Menunggu konfirmasi pemasangan dari browser.";
+                showToast("Permintaan pemasangan HSR Finance diterima.");
+            } else {
+                hint.textContent = "Pemasangan dibatalkan. Anda dapat mencoba lagi kapan saja.";
+            }
+        } catch (error) {
+            console.error("Prompt pemasangan HSR Finance gagal dibuka.", error);
+            hint.textContent = "Browser tidak dapat membuka prompt. Ikuti petunjuk pemasangan di sini.";
+            showToast("Browser tidak dapat membuka prompt instalasi.", "error");
+        }
+    });
+
+    updateInstallStatus();
+}
+
+function registerServiceWorker() {
+    if (!("serviceWorker" in navigator) || window.location.protocol === "file:") {
+        return;
+    }
+    navigator.serviceWorker.register("./service-worker.js")
+        .catch(error => {
+            console.error("Service worker HSR Finance gagal didaftarkan.", error);
+            showToast("Mode offline belum aktif. Buka aplikasi melalui koneksi HTTPS.", "error");
+        });
 }
 
 function saveState(message) {
@@ -807,8 +899,13 @@ function updateIncomeAllocationPreview(amountInputId, typeInputId, previewId) {
 
     preview.hidden = false;
     preview.replaceChildren();
-    const amount = parseCurrency(byId(amountInputId).value);
-    if (!Number.isSafeInteger(amount) || amount <= 0) {
+    const rawAmount = byId(amountInputId).value.trim();
+    if (!rawAmount) {
+        preview.hidden = true;
+        return;
+    }
+    const amount = parseCurrency(rawAmount);
+    if (!Number.isSafeInteger(amount) || amount < 0) {
         const hint = document.createElement("p");
         hint.className = "allocation-history-empty";
         hint.textContent = "Masukkan nominal pemasukan untuk melihat pembagian otomatis.";
@@ -1502,6 +1599,7 @@ function editDailyTransaction(id) {
     byId("dailyTransactionType").value = type;
     updateDailyCategories(transaction.category);
     byId("dailyTransactionAmount").value = formatInputCurrency(transaction.amount);
+    updateIncomeAllocationPreview("dailyTransactionAmount", "dailyTransactionType", "dailyAllocationPreview");
     byId("dailyTransactionDate").value = transaction.date;
     byId("dailyTransactionDescription").value = transaction.description;
     byId("dailyFormTitle").textContent = "Edit transaksi harian";
@@ -1524,6 +1622,7 @@ function startPlannedIncomeEntry() {
     byId("transactionAmount").value = state.profile.plannedIncome
         ? formatInputCurrency(state.profile.plannedIncome)
         : "";
+    updateIncomeAllocationPreview("transactionAmount", "transactionType", "transactionAllocationPreview");
     byId("transactionId").value = "";
     byId("transactionFormTitle").textContent = "Catat pemasukan";
     byId("saveTransactionButton").textContent = "Simpan pemasukan";
@@ -1547,6 +1646,7 @@ function editTransaction(id) {
     updateTransactionCategories(transaction.category);
     byId("transactionDescription").value = transaction.description;
     byId("transactionAmount").value = formatInputCurrency(transaction.amount);
+    updateIncomeAllocationPreview("transactionAmount", "transactionType", "transactionAllocationPreview");
     byId("transactionDate").value = transaction.date;
     byId("transactionGoal").value = transaction.goalId || "";
     byId("transactionFormTitle").textContent = "Edit transaksi";
@@ -2007,7 +2107,9 @@ function init() {
     updateTransactionCategoryFilter();
     renderSettingsForms();
     bindEvents();
+    setupInstallPrompt();
     renderAll();
+    registerServiceWorker();
 
     window.addEventListener("storage", event => {
         if (event.key === STORAGE_KEY) {

@@ -6,14 +6,21 @@
     <meta name="theme-color" content="#0b1220">
     <meta name="description" content="Dashboard pengelolaan keuangan pribadi yang aman dan tersimpan di perangkat Anda.">
     <title>HSR FINANCE — PERSONAL WEALTH MANAGEMENT</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/x-icon" href="./assets/favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+    <link rel="apple-touch-icon" href="./assets/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HSR Finance">
+    <link rel="stylesheet" href="./style.css">
+    <script src="./script.js" defer></script>
 </head>
 <body>
     <div class="app-shell">
         <aside class="sidebar" id="sidebar">
             <a class="brand" href="#view-dashboard" data-view="dashboard" aria-label="HSR Finance, beranda">
-                <span class="brand-mark" aria-hidden="true">HSR</span>
+                <img class="brand-mark" src="./assets/logo.svg" alt="" aria-hidden="true">
                 <span class="brand-copy">
                     <strong>HSR FINANCE</strong>
                     <small>PERSONAL WEALTH MANAGEMENT</small>
@@ -673,6 +680,17 @@
                             <p class="form-hint" id="allocationMessage" aria-live="polite">Pembagian tersimpan berjumlah 100%.</p>
                             <button class="button button-primary" id="saveAllocationsButton" type="submit">Simpan pembagian</button>
                         </form>
+                    </article>
+
+                    <article class="panel install-panel">
+                        <img class="install-panel-mark" src="./assets/logo.svg" alt="" aria-hidden="true">
+                        <div class="install-panel-copy">
+                            <p class="eyebrow">APLIKASI HSR FINANCE</p>
+                            <h2>Install di perangkat</h2>
+                            <p class="muted">Pasang HSR Finance agar mudah dibuka dan tetap bisa digunakan saat offline.</p>
+                            <button class="button button-primary" id="installAppButton" type="button">Install HSR Finance</button>
+                            <p class="form-hint" id="installAppHint" aria-live="polite">Gunakan Chrome atau browser yang mendukung instalasi aplikasi.</p>
+                        </div>
                     </article>
 
                     <article class="panel privacy-panel">

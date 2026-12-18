@@ -111,19 +111,15 @@ button:disabled {
 }
 
 .brand-mark {
-    display: grid;
+    display: block;
     width: 58px;
     height: 58px;
     flex: 0 0 auto;
-    place-items: center;
     border: 1px solid rgba(139, 182, 255, 0.1);
     border-radius: 15px;
     background: #1a2945;
-    color: #8bb6ff;
-    font-family: "Manrope", sans-serif;
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
+    object-fit: contain;
+    padding: 3px;
 }
 
 .brand-copy { display: grid; gap: 3px; }
@@ -893,6 +889,24 @@ option { background: var(--surface); color: var(--text); }
 .allocation-fields input { min-height: 34px; padding: 6px 8px; text-align: right; }
 .total-pill.is-invalid { border-color: rgba(251, 113, 133, 0.25); background: var(--red-wash); color: var(--red); }
 .allocation-message-error { color: var(--red); }
+.install-panel { display: flex; align-items: flex-start; gap: 14px; }
+.install-panel-mark {
+    display: block;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface-raised);
+    object-fit: contain;
+    padding: 3px;
+}
+.install-panel-copy { min-width: 0; }
+.install-panel-copy .eyebrow { margin-bottom: 6px; color: var(--emerald); }
+.install-panel-copy h2 { margin: 0 0 7px; font-size: 14px; }
+.install-panel-copy .muted { margin: 0; font-size: 11px; line-height: 1.5; }
+.install-panel-copy .button { margin-top: 13px; }
+.install-panel-copy .form-hint { max-width: 420px; }
 .privacy-panel { display: flex; align-items: flex-start; gap: 14px; }
 .privacy-icon {
     display: grid;
